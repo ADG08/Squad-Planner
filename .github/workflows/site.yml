@@ -1,0 +1,68 @@
+name: Site
+
+# The website (site/): checked and built on each pull request that touches it, deployed
+# once on main. The bot has its own workflow, ci.yml.
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/site.yml"]
+  pull_request:
+    paths: ["site/**", ".github/workflows/site.yml"]
+
+permissions:
+  contents: read
+
+# A newer push cancels the run of the previous one on the same branch or pull request.
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Site check and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - run: bun install --frozen-lockfile
+
+      - name: Type check
+        run: bun run check
+
+      - name: Build
+        run: bun run build
+
+  docker:
+    name: Site image builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t squad-planner-site site
+
+  # Deploys main once everything passed, through the site's Coolify deploy webhook. Turn off
+  # Coolify's own automatic deployment, and add the COOLIFY_SITE_WEBHOOK secret (the token is
+  # the bot's COOLIFY_TOKEN); without it, this job only says so.
+  deploy:
+    name: Deploy the site to Coolify
+    needs: [build, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger the deployment
+        env:
+          COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_SITE_WEBHOOK }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: |
+          if [ -z "$COOLIFY_WEBHOOK" ] || [ -z "$COOLIFY_TOKEN" ]; then
+            echo "::notice::COOLIFY_SITE_WEBHOOK or COOLIFY_TOKEN is not set: nothing deployed."
+            exit 0
+          fi
+          # Coolify's deploy endpoint only takes POST: a GET gets a 405.
+          curl --fail-with-body -sS -X POST "$COOLIFY_WEBHOOK" -H "Authorization: Bearer $COOLIFY_TOKEN"

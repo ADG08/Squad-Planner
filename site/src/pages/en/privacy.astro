@@ -1,0 +1,11 @@
+---
+import Privacy from "../../components/Privacy.astro";
+import Base from "../../layouts/Base.astro";
+import { dicts } from "../../i18n/index.ts";
+
+const t = dicts.en;
+---
+
+<Base lang="en" page="privacy" title={t.meta.privacyTitle} description={t.meta.privacyDescription}>
+	<Privacy lang="en" />
+</Base>

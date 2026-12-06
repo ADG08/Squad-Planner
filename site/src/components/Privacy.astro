@@ -1,0 +1,27 @@
+---
+import { dicts, fill, paths, type Lang } from "../i18n/index.ts";
+
+// The privacy policy, in one language.
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const t = dicts[lang].privacy;
+---
+
+<article class="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+	<a href={paths[lang].home} class="text-sm text-muted transition hover:text-text">{t.back}</a>
+	<h1 class="mt-6 font-display text-4xl font-bold tracking-tight">{t.title}</h1>
+	<p class="mt-2 text-sm text-grid-label">{t.updated}</p>
+	<p class="mt-6 text-lg leading-relaxed text-muted">{t.intro}</p>
+	{
+		t.sections.map((s) => (
+			<section class="mt-10">
+				<h2 class="font-display text-xl font-semibold">{s.title}</h2>
+				<ul class="prose-links mt-3 list-disc space-y-2 pl-5 leading-relaxed text-muted marker:text-blurple-soft">
+					{s.items.map((item) => <li set:html={fill(item, lang)} />)}
+				</ul>
+			</section>
+		))
+	}
+</article>
