@@ -3,7 +3,7 @@ export const SITE_URL = "https://squadplanner.andredr.fr";
 
 // The ID of the production Discord application (portal → General Information →
 // Application ID), for the invite links. Empty, the build warns.
-export const DISCORD_CLIENT_ID = "";
+export const DISCORD_CLIENT_ID = "1475549692447297739";
 
 // The permissions the bot asks for, as in the README: view channels, send messages,
 // embed links, attach files (the grid image), read history, mention roles, plus manage
