@@ -379,6 +379,8 @@ bun run build      # dist/ : pages, sitemap et images de partage (og/fr.png, og/
 
 - **Réglages** dans `site/src/config.ts` : l'adresse du site (`SITE_URL`) et l'**ID de l'application Discord de prod** (`DISCORD_CLIENT_ID`), sans lequel les liens d'invitation ne marchent pas (le build le signale).
 - **Textes** dans `site/src/i18n/fr.ts` et `en.ts`, avec les mêmes clés : `bun run check` refuse un texte manquant en anglais.
+- **Logo** dans `site/src/logo.ts`, la seule source de l'en-tête, de l'icône d'onglet, des icônes d'appli (`/icons/48.png` à `/icons/512.png`) et des images de partage. `/icons/512.png` sert aussi d'avatar au bot dans le portail Discord.
+- **Référencement :** titres et descriptions dans les catalogues, liens `hreflang` entre le français et l'anglais, données structurées (l'appli et sa FAQ, `site/src/seo.ts`), sitemap, et la 404 exclue des moteurs de recherche.
 - **Déploiement :** `site/Dockerfile` construit le site puis le sert avec nginx. Le workflow `.github/workflows/site.yml` le vérifie sur chaque pull request qui touche `site/`, puis le déploie sur `main`.
 
 Pour le déployer sur Coolify :

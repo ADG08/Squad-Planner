@@ -8,6 +8,7 @@ import type { APIRoute, GetStaticPaths } from "astro";
 import satori from "satori";
 
 import { dicts, langs, type Lang } from "../../i18n/index.ts";
+import { logoSvg } from "../../logo.ts";
 
 export const getStaticPaths: GetStaticPaths = () => langs.map((lang) => ({ params: { lang } }));
 
@@ -36,11 +37,8 @@ export const GET: APIRoute = async ({ params }) => {
 
 	const square = (fill: string, size: number, radius: number) => el("div", { width: size, height: size, borderRadius: radius, backgroundColor: fill });
 	const row = (children: Node[]) => el("div", { display: "flex", gap: 8 }, children);
-	const logo = el(
-		"div",
-		{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", gap: 8, width: 96, height: 96, borderRadius: 24, backgroundColor: "#5865F2" },
-		[row([square("#57F287", 24, 6), square("#FEE75C", 24, 6)]), row([square("#FEE75C", 24, 6), square("rgba(255,255,255,0.35)", 24, 6)])],
-	);
+	const logoPng = new Resvg(logoSvg(96)).render().asPng();
+	const logo: Node = { type: "img", props: { src: `data:image/png;base64,${Buffer.from(logoPng).toString("base64")}`, width: 96, height: 96 } };
 	const gridNode = el(
 		"div",
 		// 6 cells of 44 with gaps of 8 (satori doesn't size it by itself), plus padding and border.

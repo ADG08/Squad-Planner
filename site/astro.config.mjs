@@ -12,7 +12,8 @@ if (!DISCORD_CLIENT_ID) {
 export default defineConfig({
 	site: SITE_URL,
 	trailingSlash: "always",
-	integrations: [sitemap({ filter: (page) => !page.includes("/og/") })],
+	// Only the pages: not the icons, the share images nor the favicon.
+	integrations: [sitemap({ filter: (page) => page.endsWith("/") })],
 	vite: {
 		plugins: [tailwindcss()],
 	},

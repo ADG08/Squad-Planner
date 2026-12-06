@@ -6,9 +6,10 @@ export const fr = {
 	ogLocale: "fr_FR",
 
 	meta: {
-		title: "Squad Planner · Trouve quand ton équipe peut jouer",
+		// Search results show about 60 characters of a title and 155 of a description.
+		title: "Squad Planner · Bot Discord pour les dispos de ton équipe",
 		description:
-			"Bot Discord gratuit qui collecte les dispos de ton équipe chaque semaine et montre qui peut jouer, et quand. Plusieurs équipes, fuseaux horaires, en français et en anglais.",
+			"Bot Discord gratuit qui organise les dispos de ton équipe : chacun coche ses créneaux, la grille montre qui peut jouer, et quand. Tous les jeux.",
 		privacyTitle: "Confidentialité · Squad Planner",
 		privacyDescription: "Les données que Squad Planner enregistre, pourquoi, et comment les supprimer.",
 		notFoundTitle: "Page introuvable · Squad Planner",

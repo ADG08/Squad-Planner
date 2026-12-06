@@ -5,9 +5,9 @@ export const en: Dict = {
 	ogLocale: "en_US",
 
 	meta: {
-		title: "Squad Planner · Find out when your team can play",
+		title: "Squad Planner · Discord bot for your team's availability",
 		description:
-			"Free Discord bot that collects your team's availability every week and shows who can play, and when. Several teams, timezones, in English and French.",
+			"Free Discord bot that organizes your team's availability: everyone picks their slots, the grid shows who can play, and when. Any game.",
 		privacyTitle: "Privacy · Squad Planner",
 		privacyDescription: "The data Squad Planner stores, why, and how to delete it.",
 		notFoundTitle: "Page not found · Squad Planner",
