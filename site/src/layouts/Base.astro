@@ -1,0 +1,59 @@
+---
+import "../styles/global.css";
+
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { SITE_URL } from "../config.ts";
+import { dicts, langs, paths, type Lang, type Page } from "../i18n/index.ts";
+
+interface Props {
+	lang: Lang;
+	page?: Page; // the page in the other language, for the language button and hreflang
+	title: string;
+	description: string;
+}
+
+const { lang, page, title, description } = Astro.props;
+const t = dicts[lang];
+const canonical = new URL(Astro.url.pathname, SITE_URL).href;
+const ogImage = new URL(`/og/${lang}.png`, SITE_URL).href;
+---
+
+<!doctype html>
+<html lang={t.htmlLang}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<meta name="theme-color" content="#111214" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="canonical" href={canonical} />
+		{
+			page &&
+				langs.map((l) => (
+					<link rel="alternate" hreflang={l} href={new URL(paths[l][page], SITE_URL).href} />
+				))
+		}
+		{page && <link rel="alternate" hreflang="x-default" href={new URL(paths.fr[page], SITE_URL).href} />}
+		<link rel="sitemap" href="/sitemap-index.xml" />
+
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Squad Planner" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={ogImage} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:locale" content={t.ogLocale} />
+		<meta name="twitter:card" content="summary_large_image" />
+	</head>
+	<body class="font-sans antialiased">
+		<Header lang={lang} page={page} />
+		<main>
+			<slot />
+		</main>
+		<Footer lang={lang} />
+	</body>
+</html>

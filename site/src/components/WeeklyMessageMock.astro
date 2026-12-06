@@ -1,0 +1,70 @@
+---
+import type { Dict } from "../i18n/fr.ts";
+import BotHeader from "./BotHeader.astro";
+
+// The weekly message of a team, as Discord shows it in the image display: the grid of
+// players per hourly slot, colored as the bot draws it with "green from 4 players".
+interface Props {
+	t: Dict["preview"];
+}
+const { t } = Astro.props;
+
+// Players available per day (rows, Monday first) and hour (columns, 18h to 23h).
+const counts = [
+	[0, 1, 2, 3, 2, 1],
+	[0, 0, 1, 2, 2, 0],
+	[1, 2, 4, 5, 4, 2],
+	[0, 1, 2, 2, 1, 0],
+	[1, 3, 5, 6, 5, 3],
+	[2, 3, 4, 4, 3, 2],
+	[1, 1, 2, 3, 2, 0],
+];
+
+// The levels of gridimage.go with fullAt 4: green from 4, yellow from 2 (availability.MidAt).
+function cellClass(n: number): string {
+	if (n >= 4) return "bg-grid-high text-white";
+	if (n >= 2) return "bg-grid-mid text-white";
+	if (n >= 1) return "bg-grid-low text-white/90";
+	return "bg-grid-empty text-transparent";
+}
+---
+
+<figure class="rounded-2xl bg-surface-3 p-4 shadow-2xl shadow-black/40 ring-1 ring-line sm:p-5" aria-label={t.label}>
+	<BotHeader name={t.botName} tag={t.app} time={t.today} />
+	<div class="mt-2 pl-[52px] max-sm:pl-0">
+		<span class="mention">{t.role}</span>
+		<div class="mt-2 rounded-lg border-l-4 border-weekly bg-surface-2 p-3 sm:p-4">
+			<p class="font-display text-[15px] font-bold leading-snug sm:text-base">{t.title}</p>
+			<p class="mt-1 text-xs text-grid-label">{t.legend}</p>
+
+			<div class="mt-3 grid grid-cols-[2.5rem_repeat(6,minmax(0,1fr))] gap-1 text-[11px] sm:text-xs" role="img" aria-label={t.label}>
+				<span></span>
+				{t.hours.map((h) => <span class="pb-0.5 text-center font-medium text-grid-label">{h}</span>)}
+				{
+					counts.map((row, day) => (
+						<>
+							<span class="flex items-center font-semibold text-grid-label">{t.days[day]}</span>
+							{row.map((n, slot) => (
+								<span
+									class:list={["cell-in grid aspect-[4/3] place-items-center rounded-md font-bold", cellClass(n)]}
+									style={`animation-delay: ${400 + (day * 6 + slot) * 28}ms`}
+								>
+									{n}
+								</span>
+							))}
+						</>
+					))
+				}
+			</div>
+
+			<div class="mt-3 flex flex-wrap gap-2 text-xs font-medium sm:text-sm">
+				<span class="rounded-md bg-blurple px-3 py-1.5 text-white">{t.myDispos}</span>
+				<span class="rounded-md bg-surface-3 px-3 py-1.5 text-text ring-1 ring-line">{t.unavailable}</span>
+			</div>
+			<div class="mt-2 flex items-center justify-between rounded-md bg-surface px-3 py-2 text-xs text-grid-label sm:text-sm">
+				<span>{t.who}</span>
+				<span aria-hidden="true">▾</span>
+			</div>
+		</div>
+	</div>
+</figure>

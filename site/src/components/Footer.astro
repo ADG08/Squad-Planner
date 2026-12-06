@@ -1,0 +1,27 @@
+---
+import { GITHUB_URL, SUPPORT_URL } from "../config.ts";
+import { dicts, otherLang, paths, type Lang } from "../i18n/index.ts";
+import Logo from "./Logo.astro";
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const t = dicts[lang];
+const other = otherLang(lang);
+---
+
+<footer class="border-t border-line">
+	<div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+		<div class="flex items-center gap-2.5">
+			<Logo size={22} />
+			<span><strong class="font-display text-text">Squad Planner</strong> · {t.footer.tagline}</span>
+		</div>
+		<div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+			<a href={SUPPORT_URL} class="transition hover:text-text">{t.footer.support}</a>
+			<a href={GITHUB_URL} class="transition hover:text-text">{t.footer.github}</a>
+			<a href={paths[lang].privacy} class="transition hover:text-text">{t.footer.privacy}</a>
+			<a href={paths[other].home} hreflang={other} lang={other} class="transition hover:text-text">{t.nav.switchTo}</a>
+		</div>
+	</div>
+</footer>

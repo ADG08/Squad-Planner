@@ -1,0 +1,11 @@
+---
+import Landing from "../components/Landing.astro";
+import Base from "../layouts/Base.astro";
+import { dicts } from "../i18n/index.ts";
+
+const t = dicts.fr;
+---
+
+<Base lang="fr" page="home" title={t.meta.title} description={t.meta.description}>
+	<Landing lang="fr" />
+</Base>
