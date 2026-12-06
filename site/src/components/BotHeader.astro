@@ -1,0 +1,22 @@
+---
+import Logo from "./Logo.astro";
+
+// The top of a Discord message posted by the bot: avatar, name, APP tag, time.
+interface Props {
+	name: string;
+	tag: string;
+	time: string;
+}
+const { name, tag, time } = Astro.props;
+---
+
+<div class="flex items-center gap-3">
+	<div class="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full">
+		<Logo size={40} />
+	</div>
+	<div class="flex min-w-0 flex-wrap items-baseline gap-x-2">
+		<span class="font-semibold text-text">{name}</span>
+		<span class="rounded bg-blurple px-1 py-px text-[10px] font-bold leading-4 text-white">{tag}</span>
+		<span class="text-xs text-grid-label">{time}</span>
+	</div>
+</div>

@@ -1,0 +1,164 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/space-grotesk";
+
+/* The bot's colors: its panels (helppanel.go), its weekly message (weekly/message.go) and
+   its grid image (gridimage.go), on Discord's dark surfaces. The future web app can
+   import this file to look the same. */
+@theme {
+	--color-blurple: #5865f2;
+	--color-blurple-soft: #7983f5;
+	--color-ok: #57f287;
+	--color-danger: #ed4245;
+	--color-weekly: #fee75c;
+
+	--color-grid-high: #248046;
+	--color-grid-mid: #b07a12;
+	--color-grid-low: #4e5058;
+	--color-grid-empty: rgb(128 132 142 / 0.15);
+	--color-grid-label: #949ba4;
+
+	--color-page: #111214;
+	--color-surface: #1e1f22;
+	--color-surface-2: #2b2d31;
+	--color-surface-3: #313338;
+	--color-line: rgb(255 255 255 / 0.08);
+	--color-text: #f2f3f5;
+	--color-muted: #b5bac1;
+
+	--font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+	--font-display: "Space Grotesk Variable", "Inter Variable", ui-sans-serif, sans-serif;
+}
+
+@layer base {
+	html {
+		scroll-behavior: smooth;
+		-webkit-font-smoothing: antialiased;
+		text-rendering: optimizeLegibility;
+		color-scheme: dark;
+	}
+
+	/* The glows behind the page, as on clamber.fr: blurple, then the grid's green. */
+	body {
+		min-height: 100svh;
+		color: var(--color-text);
+		background:
+			radial-gradient(ellipse 60% 45% at 12% 0%, rgb(88 101 242 / 0.32), transparent 60%),
+			radial-gradient(ellipse 45% 50% at 92% 12%, rgb(87 242 135 / 0.12), transparent 60%),
+			radial-gradient(ellipse 70% 55% at 50% 100%, rgb(88 101 242 / 0.18), transparent 70%),
+			var(--color-page);
+		background-attachment: fixed;
+	}
+
+	::selection {
+		background: rgb(88 101 242 / 0.45);
+		color: #fff;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-blurple-soft);
+		outline-offset: 3px;
+		border-radius: 6px;
+	}
+
+	code {
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-size: 0.9em;
+		padding: 0.1em 0.35em;
+		border-radius: 4px;
+		background: var(--color-surface-3);
+	}
+}
+
+::-webkit-scrollbar {
+	width: 10px;
+	height: 10px;
+}
+::-webkit-scrollbar-track {
+	background: transparent;
+}
+::-webkit-scrollbar-thumb {
+	background: rgb(88 101 242 / 0.3);
+	border-radius: 999px;
+}
+
+/* The hero title comes in word by word, from a blur, as on clamber.fr. */
+@keyframes word-in {
+	from {
+		opacity: 0;
+		transform: translateY(0.45em);
+		filter: blur(8px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+		filter: none;
+	}
+}
+.word-in {
+	display: inline-block;
+	animation: word-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* The grid of the weekly message fills in, cell by cell. */
+@keyframes cell-in {
+	from {
+		opacity: 0;
+		transform: scale(0.6);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+.cell-in {
+	animation: cell-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes rise {
+	from {
+		opacity: 0;
+		transform: translateY(16px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+.rise {
+	animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+	.word-in,
+	.cell-in,
+	.rise {
+		animation: none;
+	}
+}
+
+/* Rich texts of the catalogs: links and emphasis. */
+.prose-links a {
+	color: var(--color-blurple-soft);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.prose-links a:hover {
+	color: #fff;
+}
+.prose-links strong {
+	color: var(--color-text);
+	font-weight: 600;
+}
+
+/* A Discord mention: #channel, @role. */
+.mention {
+	padding: 0 0.2em;
+	border-radius: 3px;
+	color: #c9cdfb;
+	background: rgb(88 101 242 / 0.3);
+	font-weight: 500;
+}

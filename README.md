@@ -265,6 +265,7 @@ SplatoonOrganizer/
 │   └── db/                      # Code généré par sqlc (ne pas modifier)
 │
 ├── migrations/                  # Fichiers de migration SQL
+├── site/                        # Site vitrine (Astro), voir « Site vitrine »
 ├── Dockerfile               # Image du bot (distroless)
 ├── Dockerfile.migrate       # Image des migrations
 ├── .dockerignore            # Garde .env et .git hors du build
@@ -352,7 +353,8 @@ Le workflow GitHub Actions `.github/workflows/ci.yml` tourne sur chaque push sur
 | **Lint and test** | `gofmt`, `go vet`, staticcheck, les tests avec le détecteur de courses (`-race`) sur un vrai PostgreSQL, et les migrations appliquées, annulées puis réappliquées |
 | **Generated code up to date** | que le code sqlc correspond aux requêtes (`sqlc diff`) |
 | **Docker images build** | que les images du bot et des migrations se construisent |
-| **Deploy to Coolify** | sur `main` seulement, une fois tout le reste au vert : déclenche le déploiement Coolify |
+| **Bot changed** | sur `main` seulement : si le push ne touche que le site (`site/` et son workflow), le bot n'est pas redéployé |
+| **Deploy to Coolify** | sur `main` seulement, une fois tout le reste au vert et si le bot a changé : déclenche le déploiement Coolify |
 
 Pour que seul du code testé parte en prod :
 
@@ -362,6 +364,30 @@ Pour que seul du code testé parte en prod :
 4. Dans GitHub → **Settings → Branches** : protéger `main` en exigeant que les jobs de la CI passent avant un merge.
 
 Sans les deux secrets, le job de déploiement ne fait rien et le signale.
+
+## Site vitrine
+
+Le site [squadplanner.andredr.fr](https://squadplanner.andredr.fr) présente le bot et donne son lien d'invitation, en français (`/`) et en anglais (`/en/`), avec une page de confidentialité. Il est dans `site/` : un site statique [Astro](https://astro.build) avec Tailwind CSS, sans JavaScript, aux couleurs du bot (celles de `helppanel.go`, `weekly/message.go` et `gridimage.go`, rangées dans `site/src/styles/global.css`).
+
+```bash
+cd site
+bun install
+bun dev            # http://localhost:4321
+bun run check      # types
+bun run build      # dist/ : pages, sitemap et images de partage (og/fr.png, og/en.png)
+```
+
+- **Réglages** dans `site/src/config.ts` : l'adresse du site (`SITE_URL`) et l'**ID de l'application Discord de prod** (`DISCORD_CLIENT_ID`), sans lequel les liens d'invitation ne marchent pas (le build le signale).
+- **Textes** dans `site/src/i18n/fr.ts` et `en.ts`, avec les mêmes clés : `bun run check` refuse un texte manquant en anglais.
+- **Logo** dans `site/src/logo.ts`, la seule source de l'en-tête, de l'icône d'onglet, des icônes d'appli (`/icons/48.png` à `/icons/512.png`) et des images de partage. `/icons/512.png` sert aussi d'avatar au bot dans le portail Discord.
+- **Référencement :** titres et descriptions dans les catalogues, liens `hreflang` entre le français et l'anglais, données structurées (l'appli et sa FAQ, `site/src/seo.ts`), sitemap, et la 404 exclue des moteurs de recherche.
+- **Déploiement :** `site/Dockerfile` construit le site puis le sert avec nginx. Le workflow `.github/workflows/site.yml` le vérifie sur chaque pull request qui touche `site/`, puis le déploie sur `main`.
+
+Pour le déployer sur Coolify :
+
+1. Créer une application à partir du dépôt, avec le build pack **Dockerfile**, `/site` comme **Base Directory**, le port `80` et le domaine du site ; désactiver son **déploiement automatique**, puis copier l'URL de son **Deploy Webhook**.
+2. Dans GitHub → **Settings → Secrets and variables → Actions** : ajouter `COOLIFY_SITE_WEBHOOK` (l'URL). Le token est celui du bot, `COOLIFY_TOKEN`.
+3. Faire pointer le domaine vers le serveur Coolify (enregistrement DNS).
 
 ## Développement
 

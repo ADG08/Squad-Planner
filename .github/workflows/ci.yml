@@ -89,10 +89,36 @@ jobs:
   # Deploys main once everything passed, through Coolify's deploy webhook. Turn off
   # Coolify's own automatic deployment, which doesn't wait for the tests, and add the
   # COOLIFY_WEBHOOK and COOLIFY_TOKEN secrets; without them, this job only says so.
+  # Whether the push changed the bot: a change of the website alone (site/ and its
+  # workflow) doesn't deploy it again.
+  changes:
+    name: Bot changed
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      bot: ${{ steps.diff.outputs.bot }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # An unknown previous commit (forced push, new branch) deploys, to be safe.
+          if ! changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" 2>/dev/null); then
+            echo "bot=true" >> "$GITHUB_OUTPUT"
+          elif echo "$changed" | grep -Eqv '^(site/|\.github/workflows/site\.yml$)'; then
+            echo "bot=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "bot=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Only the website changed: the bot isn't deployed."
+          fi
+
   deploy:
     name: Deploy to Coolify
-    needs: [test, sqlc, docker]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [test, sqlc, docker, changes]
+    if: needs.changes.outputs.bot == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Trigger the deployment

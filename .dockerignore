@@ -6,3 +6,6 @@
 .git
 .claude
 *.md
+
+# The website has its own image (site/Dockerfile).
+site

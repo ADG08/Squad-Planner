@@ -1,0 +1,10 @@
+---
+import { logoSvg } from "../logo.ts";
+
+interface Props {
+	size?: number;
+}
+const { size = 28 } = Astro.props;
+---
+
+<Fragment set:html={logoSvg(size)} />
