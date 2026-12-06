@@ -4,7 +4,7 @@
 
 Un bot Discord de gestion d'équipes, pour tous les jeux : il collecte et affiche les disponibilités hebdomadaires des joueurs pour trouver quand jouer ensemble. Une seule instance du bot peut servir plusieurs serveurs, et chaque serveur peut avoir plusieurs **équipes** : chacune a ses réglages, ses dispos et son message de la semaine.
 
-Né pour des équipes Splatoon, le projet garde son ancien nom technique : le dépôt et le module Go s'appellent toujours `SplatoonOrganizer`.
+Né pour des équipes Splatoon, le projet garde son ancien nom technique dans le code : le module Go s'appelle toujours `github.com/ADG08/SplatoonOrganizer`, et la base de données `splatoon`.
 
 ## Fonctionnement
 
@@ -229,7 +229,7 @@ La migration `013_teams` donne à chaque serveur déjà configuré une équipe *
 ## Structure du projet
 
 ```
-SplatoonOrganizer/
+Squad-Planner/
 ├── cmd/
 │   └── bot/
 │       ├── main.go              # Point d'entrée
